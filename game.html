@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Игра · Тик-так</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Geologica:wght,SHRP@300..800,0..100&amp;display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="game-page">
+<header>
+    <div class="wrap bar"><a class="brand" href="index.html"><span class="clock" aria-hidden="true"></span><strong>тик-так</strong></a>
+        <nav class="header-nav" aria-label="Основное меню"><a href="index.html">Главная</a><a href="rating.html">Рейтинг
+            игроков</a></nav>
+    </div>
+</header>
+<main class="wrap hero">
+    <div class="intro"><p id="player"></p>
+        <p id="stats"></p>
+        <div class="game-timer"><span id="timerLabel">До окончания игры</span><strong id="timer">05:00</strong></div>
+        <p id="modeLabel" hidden>Режим разработчика</p>
+        <div class="game-actions">
+            <button id="endLevel" type="button" class="secondary">Завершить уровень</button>
+            <button id="leave" class="secondary">Завершить игру</button>
+            <button id="developer" type="button" class="secondary" aria-pressed="false">Режим разработчика: выкл.
+            </button>
+        </div>
+        <h1 id="title"></h1>
+        <p id="rules" class="lead"></p>
+        <div class="levels" role="group" aria-label="Уровни игры">
+            <button type="button"><b>1</b><span>Точное нажатие</span></button>
+            <button type="button"><b>2</b><span>Два сигнала</span></button>
+            <button type="button"><b>3</b><span>Дорога до норки</span></button>
+        </div>
+    </div>
+    <section><h2 id="round"></h2>
+        <div id="roundProgress" class="round-progress" role="list" aria-label="Результаты раундов"></div>
+        <p id="hint"></p>
+        <div id="field"><span id="symbol" aria-hidden="true"></span>
+            <div id="board" hidden>
+                <svg id="scene" viewBox="0 0 360 150" aria-label="Дорожка до норки" role="img">
+                    <defs>
+                        <clipPath id="memoryClip" clipPathUnits="userSpaceOnUse">
+                            <rect id="memoryLeft" x="0" y="0" height="150"/>
+                            <rect id="memoryRight" y="0" height="150"/>
+                        </clipPath>
+                    </defs>
+                    <path id="road" d="M25 86 C120 86 108 15 190 44 S258 88 330 75" fill="none" stroke="#69886D"
+                          stroke-dasharray="4 5" stroke-width="3"/>
+                    <path id="hole" d="M312 90 Q312 50 330 50 Q349 50 349 90Z" fill="#19382D"/>
+                </svg>
+                <span id="mouse" draggable="true"><svg viewBox="-24 -19 48 38"><circle r="19" fill="transparent"/><path
+                        d="M-9 4 Q-23 12 -23 0" fill="none" stroke="#425449" stroke-width="2"/><ellipse rx="12" ry="8"
+                                                                                                        fill="#96A69B"/><circle
+                        cx="4" cy="-7" r="5" fill="#CCD7CE"/><circle cx="8" cy="-2" r="1.5"/></svg></span></div>
+            <button id="lamp" type="button" aria-label="Лампочка" hidden disabled>
+                <svg class="lamp-cracks" viewBox="0 0 60 60" aria-hidden="true">
+                    <path pathLength="100" d="M11 0 L23 16 L19 24 L34 34 L28 45 L45 60"/>
+                    <path pathLength="100"
+                          d="M60 17 L43 23 L34 34 L47 42 L60 39 M19 24 L9 32 L0 28 M28 45 L15 47 L9 60"/>
+                </svg>
+            </button>
+        </div>
+        <p id="status" role="status"></p>
+        <form id="controls"><label id="answerBox" hidden>Интервал, с <input type="number" id="answer" min="0" max="180"
+                                                                            step="1" required></label>
+            <button id="action">Начать раунд</button>
+        </form>
+    </section>
+</main>
+<dialog id="memoryNotice" aria-labelledby="memoryTitle"><h2 id="memoryTitle">Дорожка исчезнет!</h2>
+    <p>Мышка сначала покажет весь маршрут. После пробежки один изгиб исчезнет. Запомни его и проведи мышку по той же
+        дороге за указанное время.</p>
+    <button id="memoryOk" type="button">Понятно</button>
+</dialog>
+<footer>Тик-так</footer>
+<script src="common.js"></script>
+<script src="pictures.js"></script>
+<script src="index.js"></script>
+</body>
+</html>

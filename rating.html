@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Результаты · Тик-так</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Geologica:wght,SHRP@300..800,0..100&amp;display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="rating-page">
+<header>
+    <div class="wrap bar"><a class="brand" href="index.html"><span class="clock" aria-hidden="true"></span><strong>тик-так</strong></a>
+        <nav class="header-nav" aria-label="Основное меню"><a href="index.html">Главная</a><a href="rating.html"
+                                                                                              aria-current="page">Рейтинг
+            игроков</a></nav>
+    </div>
+</header>
+<main class="wrap hero">
+    <div class="intro"><h1 id="title">Рейтинг игроков</h1>
+        <p class="lead" id="summary"></p>
+        <div id="levelBreakdown" class="level-breakdown" hidden><h2>Баллы по уровням</h2>
+            <div id="levelResults"></div>
+            <p id="previousScore" hidden></p></div>
+        <a class="button" href="index.html">Начать новую игру</a></div>
+    <section><h2>Лучшие результаты</h2>
+        <p>Лучший результат каждого игрока в обычном режиме.</p>
+        <table class="ranking" aria-label="Лучшие результаты">
+            <thead>
+            <tr>
+                <th scope="col">Имя</th>
+                <th scope="col">Результат</th>
+            </tr>
+            </thead>
+            <tbody id="ranking"></tbody>
+        </table>
+    </section>
+</main>
+<footer>Тик-так</footer>
+<script src="common.js"></script>
+<script src="rating.js"></script>
+</body>
+</html>

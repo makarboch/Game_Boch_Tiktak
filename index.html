@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Старт · Тик-так</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Geologica:wght,SHRP@300..800,0..100&amp;display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <div class="wrap bar"><a class="brand" href="index.html"><span class="clock" aria-hidden="true"></span><strong>тик-так</strong></a>
+        <nav class="header-nav" aria-label="Основное меню"><a href="index.html" aria-current="page">Главная</a><a
+                href="rating.html">Рейтинг игроков</a></nav>
+    </div>
+</header>
+<main class="wrap hero">
+    <div class="intro"><h1>Сколько секунд прошло?</h1>
+        <p class="lead">Отсчитай время, угадай интервал между сигналами и приведи мышку к норке точно в срок.</p>
+        <div class="levels" role="group" aria-label="Уровни игры">
+            <button data-level="0" form="login" type="submit"><b>1</b><span>Точное нажатие</span></button>
+            <button form="login" type="submit" data-level="1" disabled><b>2</b><span>Два сигнала</span></button>
+            <button form="login" type="submit" data-level="2" disabled><b>3</b><span>Дорога до норки</span></button>
+        </div>
+        <button id="developer" type="button" class="secondary" aria-pressed="false">Режим разработчика: выкл.</button>
+    </div>
+    <section><h2>Начать игру</h2>
+        <p>На первом и третьем уровнях по три раунда, на втором — четыре. Введи имя и начни с первого уровня. Набирай
+            проходной балл для перехода дальше. На всю игру — 5 минут.</p>
+        <form id="login"><label for="name">Имя игрока</label><input id="name" maxlength="24" required
+                                                                    autocomplete="nickname">
+            <button>Начать</button>
+        </form>
+        <a class="link" id="resume" href="game.html" hidden>Продолжить игру</a></section>
+</main>
+<footer>Тик-так</footer>
+<script src="common.js"></script>
+<script src="start.js"></script>
+</body>
+</html>
