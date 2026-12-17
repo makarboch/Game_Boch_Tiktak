@@ -339,9 +339,6 @@ svg {
     overflow-wrap: anywhere
 }
 
-#mouse {
-    cursor: grab
-}
 
 .levels {
     display: grid;
@@ -419,7 +416,6 @@ footer {
 
 #board {
     position: relative;
-    width: min(100%, 456px);
     aspect-ratio: 360 / 150
 }
 
@@ -445,52 +441,42 @@ footer {
     outline-offset: 4px
 }
 
+.game-page .bar { min-height: 48px }
 .game-page .hero {
-    padding-block: 18px;
-    gap: 24px
+    --field-height: clamp(210px, 100dvh - 322px, 520px);
+    padding-block: 16px;
+    gap: clamp(18px, 3vw, 44px)
 }
-
-.game-page .bar {
-    min-height: 48px
-}
-
-.game-page h1 {
-    font-size: clamp(32px, 4vw, 48px);
-    max-width: none
-}
-
-.game-page .lead {
-    font-size: 16px;
-    max-width: 46ch;
-    margin: 12px 0
-}
-
-.game-page .levels {
-    grid-template-columns: repeat(3, minmax(0, 86px));
-    margin-block: 12px
-}
-
-.game-page .game-actions {
-    margin-bottom: 12px
-}
-
-.game-page section {
-    flex-basis: 490px;
-    padding: 18px
-}
-
-.game-page #field {
-    height: 190px
-}
-
-.game-page #status, .game-page #hint {
-    margin-block: 10px
-}
-
+.game-page .intro { flex: 0 0 27%; min-width: 260px }
+.game-page h1 { font-size: clamp(30px, 2.7vw, 38px); max-width: none }
+.game-page .lead, .game-page #stats { font-size: 15px; margin: 14px 0 }
+.game-page #player { margin: 0 0 10px; font-size: 14px }
+.game-page .levels { margin-block: 8px 14px; grid-template-columns: repeat(3, 1fr) }
+.game-page .levels button { aspect-ratio: auto; font-size: 12px; padding: 6px 2px }
+.game-page .levels b { font-size: 18px }
+#modeLabel { font-size: 13px }
+#modeLabel[hidden] + .levels { display: none }
+#gameMenu { border-top: 1px solid var(--line); font-size: 14px }
+#gameMenu summary { padding: 10px 0; cursor: pointer; font-weight: 700; color: var(--accent) }
+#gameMenu .game-actions { margin: 0; gap: 5px }
+#gameMenu button { padding: 6px 8px; font-size: 13px; border-width: 1px; flex: 1 1 100% }
+.game-page section { flex: 1; padding: 16px }
+.round-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.round-heading h2 { font-size: 24px }
+.round-heading .round-progress { margin: 0 }
+.round-heading .round-marker { width: 29px; height: 29px; font-size: 14px }
+.game-page #status, .game-page #hint { margin-block: 10px }
+.game-page #field { height: var(--field-height) }
+#board { width: min(100%, var(--field-height) * 2.4) }
+#controls button { padding: 9px 18px }
 @media (max-width: 760px) {
-    .game-page section {
-        flex-basis: auto
-    }
+    .game-page .hero { --field-height: clamp(180px, 46vw, 310px); gap: 12px }
+    .game-page .intro, .game-page section { flex: auto; min-width: 0 }
+    .game-page h1 { font-size: 26px }
+    .game-page .lead, .game-page #stats, .game-page #player { margin-block: 4px }
+    .game-page section { padding: 10px }
+    .round-heading h2 { font-size: 18px }
+    .round-heading .round-marker { width: 22px; height: 22px; font-size: 12px }
 }
 
 #symbol.flying {
@@ -733,4 +719,115 @@ footer {
 
 #memoryNotice p {
     margin: 14px 0 20px
+}
+
+#stopTarget {
+    display: grid;
+    place-items: center;
+    z-index: 3;
+    width: 106px;
+    height: 106px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+    font-size: 20px;
+    user-select: none;
+    cursor: pointer;
+    outline: 2px solid var(--accent);
+    outline-offset: 6px
+}
+#stopTarget.hover-stop { justify-self: end; margin-right: 12% }
+#mouse { cursor: default; user-select: none }
+#scene { pointer-events: none }
+#mouse[draggable="true"] { cursor: grab; -webkit-user-drag: element }
+#mouse.dragging { filter: drop-shadow(0 4px 3px #19382d55) }
+#rays { position: absolute; width: 0; height: 0; pointer-events: none }
+#rays span { position: absolute; inset: 0 }
+#rays span::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    width: 6px;
+    height: 19px;
+    background: #e89a05;
+    border-radius: 4px;
+    animation: light-ray .68s ease-out both
+}
+@keyframes light-ray {
+    0% { transform: translateY(-36px) scaleY(.1); opacity: 0 }
+    30% { transform: translateY(-62px) scaleY(1.3); opacity: 1 }
+    100% { transform: translateY(-91px) scaleY(.4); opacity: 0 }
+}
+#lamp.lit:not(.cracked) { animation: light-pulse .25s ease-in-out }
+@keyframes light-pulse {
+    0%, 100% { transform: scale(1) }
+    45% { transform: scale(1.22) }
+}
+@media (prefers-reduced-motion: reduce) {
+    #rays { display: none }
+    #lamp.lit:not(.cracked) { animation: none }
+}
+
+@media (min-width: 761px) and (max-height: 810px) {
+    .hero:not(.game-page .hero) { padding-block: 22px }
+    body:not(.game-page) .intro h1 { font-size: clamp(42px, 5vw, 60px) }
+    .intro .lead { margin-block: 14px }
+}
+@media (min-width: 761px) and (max-height: 640px) {
+    .game-page .hero { padding-block: 6px }
+    .game-page .intro p, .game-page #hint, .game-page #status { margin-block: 5px }
+    .game-page .intro, .game-page section { font-size: 14px }
+    .game-page .levels { margin-block: 6px }
+    .game-page .levels button { aspect-ratio: auto }
+    .game-page button { padding: 6px 10px }
+    .game-page section { padding: 10px }
+    .game-page h1 { font-size: 32px }
+}
+
+#timingProfile { margin: 18px 0 0; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; overflow-wrap: anywhere }
+#timingProfile h2 { font-size: 21px }
+#timingProfile p { margin: 4px 0 }
+.rating-page #timingProfile { margin-bottom: 20px; max-width: 500px }
+.rating-page .intro { min-width: 0 }
+.ranking a { color: var(--accent); text-decoration: underline }
+.timing-chart {
+    display: flex;
+    position: relative;
+    overflow-x: auto;
+    margin: 10px 0 6px;
+    background: linear-gradient(to bottom, #edf5eb 44px, #91ac96 44px 45px, #edf5eb 45px 89px, transparent 89px)
+}
+.timing-chart button {
+    position: relative;
+    flex: 1 0 28px;
+    height: 110px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--ink);
+    outline-offset: -2px
+}
+.timing-chart button:hover:enabled, .timing-chart button[aria-pressed] { background: #19382d12 }
+.timing-chart small, .timing-chart span { position: absolute; left: 50%; translate: -50% 0 }
+.timing-chart small { bottom: 0 }
+.timing-chart span { width: min(52%, 24px); border-radius: 3px }
+.timing-chart .early { top: 45px; transform-origin: top }
+.timing-chart .late { bottom: 65px; transform-origin: bottom }
+.timing-chart .missed-path { top: 29px; font-size: 21px; color: #b64930 }
+.timing-chart .exact { top: 43px }
+@media (min-width: 1000px) and (max-height: 820px) {
+    body:has(#timingProfile) .bar { min-height: 50px }
+    body:has(#timingProfile) .hero { padding-block: 12px }
+    section:has(#login) { flex-basis: 490px; padding: 16px }
+    section:has(#login) > p { font-size: 14px; margin: 8px 0 }
+    #login { display: grid; grid-template-columns: 1fr auto; gap: 6px }
+    #login label { grid-column: 1 / -1 }
+    #timingProfile { margin-top: 12px; padding-top: 8px }
+    .rating-page .intro #title { font-size: 32px }
+    .rating-page #summary { margin: 6px 0 }
+    .rating-page .level-breakdown { padding: 10px; margin: 0 }
+    .level-breakdown h2 { font-size: 19px; margin-bottom: 5px }
+    .level-breakdown .level-result { margin-top: 4px }
+    .rating-page #timingProfile { margin-bottom: 10px }
 }

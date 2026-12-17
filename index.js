@@ -4,12 +4,26 @@ else initializePlayfield();
 
 function initializePlayfield() {
   const distraction = elementById('symbol'), pathScene = elementById('scene'), mousePath = elementById('road'), mouseToken = elementById('mouse');
+  const stopTarget = elementById('stopTarget');
+  const rays = elementById('rays');
+  const emptyDragImage = document.createElement('canvas');
+  emptyDragImage.width = emptyDragImage.height = 1;
+  let gripX, gripY;
+  const stopInstructions = [
+    'Нажми пробел.',
+    'Дважды щёлкни по кругу «Стоп».',
+    'Наведи курсор на круг «Стоп» без щелчка.'
+  ];
   const roundButton = elementById('action');
   const signalLamp = elementById('lamp'), hiddenPathNotice = elementById('memoryNotice');
   elementById('memoryOk').onclick = () => {
     hiddenPathNotice.close();
     roundButton.focus();
   };
+  const gameMenu = elementById('gameMenu');
+  document.addEventListener('click', event => {
+    if (!gameMenu.contains(event.target) || event.target.closest('button')) gameMenu.open = false;
+  });
   const demoToggle = elementById('developer'), finishLevelButton = elementById('endLevel');
   // Старые сохранения сделаны в режиме свободного выбора уровней.
   if (currentRun.developer === undefined) currentRun.developer = true;
@@ -32,6 +46,9 @@ function initializePlayfield() {
     pendingTimeouts.forEach(clearTimeout);
     pendingTimeouts = [];
     mouseToken.classList.remove('dragging');
+    mouseToken.draggable = false;
+    stopTarget.hidden = true;
+    rays.replaceChildren();
     mousePath.removeAttribute('clip-path');
     if (hiddenPathNotice.open) hiddenPathNotice.close();
     signalLamp.classList.remove('lit', 'cracked');
@@ -73,6 +90,9 @@ function initializePlayfield() {
   function scheduleStep(fn, ms) { pendingTimeouts.push(setTimeout(() => { if (refreshCountdown()) fn(); }, ms)); }
   function positionMouse(distance) {
     const pt = mousePath.getPointAtLength(distance);
+    placeToken(pt);
+  }
+  function placeToken(pt) {
     mouseToken.style.left = pt.x / 360 * 100 + '%';
     mouseToken.style.top = pt.y / 150 * 100 + '%';
   }
@@ -81,10 +101,6 @@ function initializePlayfield() {
     tile.onclick = () => {
       if (!currentRun.developer || !refreshCountdown()) return;
       prepareLevel(index);
-      if (!runEnded) {
-        launchRound();
-        if (index === 0) roundButton.focus();
-      }
     };
   });
   function applyDemoMode() {
@@ -204,7 +220,7 @@ function initializePlayfield() {
     elementById('round').textContent = 'Раунд ' + (currentRun.round + 1) + ' из ' + level.rounds;
     drawRoundMarkers();
     elementById('hint').textContent = [
-      'Отсчитай ' + formatSeconds(targetTicks) + ' с после старта. Нажми «Стоп» или пробел.',
+      'Отсчитай ' + formatSeconds(targetTicks) + ' с после старта. ' + stopInstructions[currentRun.round],
       currentRun.round % 2 === 1
         ? 'Запомни интервал между двумя вспышками. Затем дважды нажми на лампочку с таким же интервалом.'
         : 'Лампочка вспыхнет дважды. Сколько целых секунд прошло между вспышками?',
@@ -265,6 +281,12 @@ function initializePlayfield() {
     const scoreDelta = isAccurate ? level.reward : -level.penalty;
     currentRun.hits += Number(isAccurate);
     currentRun.roundResults[currentRun.round] = isAccurate;
+    // Сохраняем и повторные попытки. При сходе с пути время не измеряем.
+    if (!currentRun.attempts) currentRun.attempts = [];
+    currentRun.attempts.push({
+      level: currentRun.level, round: currentRun.round,
+      goal: goalTicks, actual: offRoad ? null : actualTicks, hit: isAccurate
+    });
     currentRun.score += scoreDelta;
     currentRun.levelScores[currentRun.level] += scoreDelta;
     const points = (isAccurate ? '+' + level.reward : '−' + level.penalty) + ' балл.';
@@ -324,6 +346,12 @@ function initializePlayfield() {
   }
   function flashLamp() {
     signalLamp.classList.add('lit');
+    rays.replaceChildren();
+    for (let i = 0; i < 12; i++) {
+      const beam = document.createElement('span');
+      beam.style.transform = 'rotate(' + i * 30 + 'deg)';
+      rays.appendChild(beam);
+    }
     scheduleStep(() => signalLamp.classList.remove('lit'), lampPulseLength());
   }
   function launchRound() {
@@ -331,7 +359,12 @@ function initializePlayfield() {
     attemptStart = performance.now();
     refreshCountdown();
     if (currentRun.level === 0) {
-      roundButton.textContent = 'Стоп';
+      roundButton.hidden = true;
+      stopTarget.textContent = ['Пробел', 'Стоп ×2', 'Стоп'][currentRun.round];
+      stopTarget.hidden = false;
+      stopTarget.className = currentRun.round === 2 ? 'hover-stop' : '';
+      if (currentRun.round === 0) stopTarget.style.cursor = 'default';
+      else stopTarget.style.cursor = 'pointer';
       if (currentRun.round > 0) {
         const imageSequence = shuffle(distractionImages);
         let i = 0;
@@ -389,6 +422,7 @@ function initializePlayfield() {
           positionMouse(0);
           if (isHiddenPathRound()) mousePath.setAttribute('clip-path', 'url(#memoryClip)');
           screenPhase = 'grab';
+          mouseToken.draggable = true;
           roundButton.textContent = 'Веди мышку';
           elementById('status').textContent = isHiddenPathRound()
             ? 'Часть маршрута исчезла. Захвати мышку и пройди по памяти.'
@@ -401,7 +435,8 @@ function initializePlayfield() {
   function generateMousePath() {
     currentRun.bend = currentRun.bend === 1 ? -1 : currentRun.bend === -1 ? 1 : Math.random() < 0.5 ? 1 : -1;
     const memory = isHiddenPathRound();
-    const turns = memory ? 2 : currentRun.targets[currentRun.round] > 4 ? 4 : 3;
+    // На защите пробовали 7 изгибов. В игре количество зависит от времени.
+    const turns = memory ? 2 : targetTicks > 400 ? 4 : 3;
     const hiddenTurn = memory ? 1 + Math.floor(Math.random() * turns) : 0;
     const step = 305 / (turns + 1);
     let x = 25, y = 75;
@@ -432,11 +467,17 @@ function initializePlayfield() {
     }
     pathPoints.push(mousePath.getPointAtLength(length));
   }
-  function validateDragPath(e) {
+  function scenePoint(e) {
     const point = pathScene.createSVGPoint();
     point.x = e.clientX;
     point.y = e.clientY;
-    const current = point.matrixTransform(pathScene.getScreenCTM().inverse());
+    return point.matrixTransform(pathScene.getScreenCTM().inverse());
+  }
+  function validateDragPath(e) {
+    const current = scenePoint(e);
+    // Даже при захвате за ухо проверяем центр фигурки.
+    current.x -= gripX;
+    current.y -= gripY;
     const dx = current.x - lastCursor.x, dy = current.y - lastCursor.y;
     // Проверяем также промежуток между событиями: быстрый рывок может пересечь всю дугу.
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 5));
@@ -447,6 +488,7 @@ function initializePlayfield() {
         return false;
       }
     }
+    placeToken(current);
     lastCursor = current;
     return true;
   }
@@ -456,20 +498,33 @@ function initializePlayfield() {
       return;
     }
     e.dataTransfer.setData('text/plain', mouseToken.id);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setDragImage(emptyDragImage, 0, 0);
     lastCursor = mousePath.getPointAtLength(0);
+    const grip = scenePoint(e);
+    gripX = grip.x - lastCursor.x;
+    gripY = grip.y - lastCursor.y;
     attemptStart = performance.now();
     screenPhase = 'dragging';
     refreshCountdown();
     mouseToken.classList.add('dragging');
     elementById('status').textContent = 'Держись дорожки и отпусти мышку в норке.';
   };
-  document.ondragover = e => {
-    if (screenPhase !== 'dragging' || !validateDragPath(e)) return;
-    if (e.target === elementById('hole')) e.preventDefault();
-  };
-  elementById('hole').ondrop = e => {
+  // При переходе между SVG-элементами dragenter может прийти вместо dragover.
+  function followMouse(e) {
+    if (screenPhase !== 'dragging') return;
     e.preventDefault();
-    if (screenPhase !== 'dragging' || e.dataTransfer.getData('text/plain') !== mouseToken.id || !validateDragPath(e)) return;
+    e.dataTransfer.dropEffect = 'move';
+    if (Date.now() >= currentRun.deadline) return completeRun('Время вышло');
+    validateDragPath(e);
+  }
+  document.ondragenter = followMouse;
+  document.ondragover = followMouse;
+  document.ondrop = e => {
+    if (screenPhase !== 'dragging') return;
+    e.preventDefault();
+    if (e.dataTransfer.getData('text/plain') !== mouseToken.id || !validateDragPath(e)) return;
+    if (!elementById('hole').isPointInFill(lastCursor)) return;
     positionMouse(mousePath.getTotalLength());
     evaluateAttempt(Math.round((performance.now() - attemptStart) / 10), targetTicks);
   };
@@ -499,13 +554,19 @@ function initializePlayfield() {
     else if (screenPhase === 'feedback') continueRun();
     else if (screenPhase === 'answer' && Number.isInteger(elementById('answer').valueAsNumber) && elementById('answer').checkValidity())
       evaluateAttempt(Math.round(elementById('answer').valueAsNumber*100),targetTicks);
-    else if (screenPhase === 'active' && currentRun.level === 0)
-      evaluateAttempt(Math.round((performance.now()-attemptStart)/10),targetTicks);
+  };
+  function stopByGesture(round) {
+    if (screenPhase !== 'active' || currentRun.level !== 0 || currentRun.round !== round) return;
+    evaluateAttempt(Math.round((performance.now() - attemptStart) / 10), targetTicks);
+  }
+  stopTarget.ondblclick = () => stopByGesture(1);
+  stopTarget.onmouseenter = () => {
+    if (performance.now() - attemptStart > 150) stopByGesture(2);
   };
   document.onkeydown = e => {
     if (e.code === 'Space' && screenPhase === 'active' && currentRun.level === 0 && e.target !== elementById('leave') && e.target !== finishLevelButton && e.target !== demoToggle && !e.target.closest('.levels')) {
       e.preventDefault();
-      if (!e.repeat) evaluateAttempt(Math.round((performance.now()-attemptStart)/10),targetTicks);
+      if (!e.repeat) stopByGesture(0);
     }
   };
   elementById('leave').onclick = () => completeRun('Игра завершена досрочно');
@@ -514,7 +575,6 @@ function initializePlayfield() {
   if (!runEnded && currentRun.phase === 'start') {
     currentRun.phase = 'ready';
     storeSession(currentRun);
-    launchRound();
   }
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 }

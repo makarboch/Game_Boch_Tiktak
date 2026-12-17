@@ -37,13 +37,14 @@ function createPlaySession(name, level, developer, phase) {
     id: Date.now() + '-' + Math.random().toString(36).slice(2), name,
     deadline: Date.now() + 300000, level, round: 0, hits: 0, score: 0,
     developer, phase, levelFinished: false, feedback: '',
-    roundResults: [], levelScores: [0, 0, 0],
+    attempts: [], roundResults: [], levelScores: [0, 0, 0],
     targets: pickRoundTimes(level)
   };
 }
 function storeSession(currentRun) { sessionStorage.setItem(activeRunKey, JSON.stringify(currentRun)); }
 function recordResult(currentRun, reason) {
   currentRun.reason = reason;
+  currentRun.finishedAt = Date.now();
   localStorage.setItem(resultKeyPrefix + currentRun.id, JSON.stringify(currentRun));
   sessionStorage.removeItem(activeRunKey);
   location.replace('rating.html?id=' + encodeURIComponent(currentRun.id));

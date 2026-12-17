@@ -46,7 +46,14 @@ for (const key of Object.keys(localStorage)) {
 }
 for (const result of [...topByName.values()].sort((a,b) => b.score - a.score)) {
   const row = elementById('ranking').insertRow();
-  row.insertCell().textContent = result.name;
+  const playerCell = row.insertCell();
+  if (result.attempts?.length) {
+    const link = document.createElement('a');
+    link.href = 'rating.html?id=' + encodeURIComponent(result.id) + '#timingProfile';
+    link.textContent = result.name;
+    link.title = 'Посмотреть почерк времени';
+    playerCell.appendChild(link);
+  } else playerCell.textContent = result.name;
   row.insertCell().textContent = result.score;
 }
 if (!topByName.size) {

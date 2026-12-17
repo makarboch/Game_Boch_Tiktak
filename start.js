@@ -19,6 +19,6 @@ elementById('login').onsubmit = event => {
   sessionStorage.setItem('tiktak.name', name);
   const chosenLevel = event.submitter?.dataset.level;
   const level = demoEnabled ? Number(chosenLevel ?? 0) : 0;
-  storeSession(createPlaySession(name, level, demoEnabled, chosenLevel !== undefined ? 'start' : 'ready'));
+  storeSession(createPlaySession(name, level, demoEnabled, 'ready'));
   location.href = 'game.html';
 };

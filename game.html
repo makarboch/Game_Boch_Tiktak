@@ -19,27 +19,33 @@
 </header>
 <main class="wrap hero">
     <div class="intro"><p id="player"></p>
+        <h1 id="title"></h1>
         <p id="stats"></p>
         <div class="game-timer"><span id="timerLabel">До окончания игры</span><strong id="timer">05:00</strong></div>
+        <p id="rules" class="lead"></p>
         <p id="modeLabel" hidden>Режим разработчика</p>
+        <div class="levels" role="group" aria-label="Уровни игры">
+            <button type="button"><b>1</b><span>Точное нажатие</span></button>
+            <button type="button"><b>2</b><span>Два сигнала</span></button>
+            <button type="button"><b>3</b><span>Дорога до норки</span></button>
+        </div>
+        <details id="gameMenu">
+            <summary>Меню игры</summary>
         <div class="game-actions">
             <button id="endLevel" type="button" class="secondary">Завершить уровень</button>
             <button id="leave" class="secondary">Завершить игру</button>
             <button id="developer" type="button" class="secondary" aria-pressed="false">Режим разработчика: выкл.
             </button>
         </div>
-        <h1 id="title"></h1>
-        <p id="rules" class="lead"></p>
-        <div class="levels" role="group" aria-label="Уровни игры">
-            <button type="button"><b>1</b><span>Точное нажатие</span></button>
-            <button type="button"><b>2</b><span>Два сигнала</span></button>
-            <button type="button"><b>3</b><span>Дорога до норки</span></button>
-        </div>
+        </details>
     </div>
-    <section><h2 id="round"></h2>
-        <div id="roundProgress" class="round-progress" role="list" aria-label="Результаты раундов"></div>
+    <section>
+        <div class="round-heading"><h2 id="round"></h2>
+        <div id="roundProgress" class="round-progress" role="list" aria-label="Результаты раундов"></div></div>
         <p id="hint"></p>
         <div id="field"><span id="symbol" aria-hidden="true"></span>
+            <div id="stopTarget" hidden></div>
+            <div id="rays" aria-hidden="true"></div>
             <div id="board" hidden>
                 <svg id="scene" viewBox="0 0 360 150" aria-label="Дорожка до норки" role="img">
                     <defs>
@@ -52,7 +58,7 @@
                           stroke-dasharray="4 5" stroke-width="3"/>
                     <path id="hole" d="M312 90 Q312 50 330 50 Q349 50 349 90Z" fill="#19382D"/>
                 </svg>
-                <span id="mouse" draggable="true"><svg viewBox="-24 -19 48 38"><circle r="19" fill="transparent"/><path
+                <span id="mouse" draggable="false"><svg viewBox="-24 -19 48 38"><circle r="19" fill="transparent"/><path
                         d="M-9 4 Q-23 12 -23 0" fill="none" stroke="#425449" stroke-width="2"/><ellipse rx="12" ry="8"
                                                                                                         fill="#96A69B"/><circle
                         cx="4" cy="-7" r="5" fill="#CCD7CE"/><circle cx="8" cy="-2" r="1.5"/></svg></span></div>
