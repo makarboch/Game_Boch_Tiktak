@@ -10,7 +10,10 @@ function initializePlayfield() {
   emptyDragImage.width = emptyDragImage.height = 1;
   emptyDragImage.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none';
   document.body.appendChild(emptyDragImage);
-  let gripX, gripY, mousePress, firstMoveAt, nativeDrag = false, dragMoved = false, manualOnly = false;
+  let gripX, gripY, mousePress, firstMoveAt, lastOverAt, nativeDrag = false, dragMoved = false;
+  // В Яндекс.Браузере при запуске с сайта нативный захват иногда
+  // отменяется до перемещения. Для него используем события мыши.
+  let manualOnly = location.protocol !== 'file:' && /YaBrowser|Yowser/i.test(navigator.userAgent);
   const stopInstructions = [
     'Нажми пробел.',
     'Дважды щёлкни по кругу «Стоп».',
@@ -528,6 +531,7 @@ function initializePlayfield() {
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setDragImage(emptyDragImage, 0, 0);
       nativeDrag = true;
+      lastOverAt = performance.now();
     } catch (error) {
       e.preventDefault();
       manualOnly = true;
@@ -540,10 +544,18 @@ function initializePlayfield() {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
     if (Date.now() >= currentRun.deadline) return completeRun('Время вышло');
+    lastOverAt = performance.now();
+    if (e.clientX === 0 && e.clientY === 0) return;
     if (validateDragPath(e)) dragMoved = true;
   }
   document.ondragenter = followMouse;
   document.ondragover = followMouse;
+  // drag приходит на исходную фигурку, даже если поле не получило dragover.
+  mouseToken.ondrag = e => {
+    if (screenPhase !== 'dragging' || !nativeDrag || performance.now() - lastOverAt < 100) return;
+    if (e.clientX === 0 && e.clientY === 0) return;
+    if (validateDragPath(e)) dragMoved = true;
+  };
   function finishMouseDrag(e) {
     if (screenPhase !== 'dragging' || !refreshCountdown()) return;
     if (!validateDragPath(e)) return;
@@ -578,6 +590,9 @@ function initializePlayfield() {
   // мыши продолжают приходить. Используем ту же проверку пути.
   document.addEventListener('mousemove', e => {
     if (!mousePress || screenPhase !== 'dragging') return;
+    // В начале нативного захвата иногда приходит ещё одно mousemove.
+    // Оно не должно отменять уже запущенное перетаскивание.
+    if (nativeDrag && performance.now() - lastOverAt < 120) return;
     if (!(e.buttons & 1)) return releaseMouse();
     // Пока преодолевается порог начала dragstart, источник остаётся на месте.
     if (!manualOnly && !dragMoved && !nativeDrag) {

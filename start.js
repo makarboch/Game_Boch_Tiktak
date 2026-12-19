@@ -20,5 +20,5 @@ elementById('login').onsubmit = event => {
   const chosenLevel = event.submitter?.dataset.level;
   const level = demoEnabled ? Number(chosenLevel ?? 0) : 0;
   storeSession(createPlaySession(name, level, demoEnabled, 'ready'));
-  location.href = 'game.html';
+  location.href = 'game.html?v=20261219-4';
 };
