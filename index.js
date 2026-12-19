@@ -8,7 +8,9 @@ function initializePlayfield() {
   const rays = elementById('rays');
   const emptyDragImage = document.createElement('canvas');
   emptyDragImage.width = emptyDragImage.height = 1;
-  let gripX, gripY;
+  emptyDragImage.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none';
+  document.body.appendChild(emptyDragImage);
+  let gripX, gripY, mousePress, firstMoveAt, nativeDrag = false, dragMoved = false, manualOnly = false;
   const stopInstructions = [
     'Нажми пробел.',
     'Дважды щёлкни по кругу «Стоп».',
@@ -43,9 +45,12 @@ function initializePlayfield() {
   }
   const countdownHandle = setInterval(refreshCountdown, 200);
   function clearRoundEffects() {
+    mousePress = null;
+    nativeDrag = false;
+    dragMoved = false;
     pendingTimeouts.forEach(clearTimeout);
     pendingTimeouts = [];
-    mouseToken.classList.remove('dragging');
+    mouseToken.classList.remove('dragging', 'grab-ready');
     mouseToken.draggable = false;
     stopTarget.hidden = true;
     rays.replaceChildren();
@@ -422,7 +427,8 @@ function initializePlayfield() {
           positionMouse(0);
           if (isHiddenPathRound()) mousePath.setAttribute('clip-path', 'url(#memoryClip)');
           screenPhase = 'grab';
-          mouseToken.draggable = true;
+          mouseToken.draggable = !manualOnly;
+          mouseToken.classList.add('grab-ready');
           roundButton.textContent = 'Веди мышку';
           elementById('status').textContent = isHiddenPathRound()
             ? 'Часть маршрута исчезла. Захвати мышку и пройди по памяти.'
@@ -492,14 +498,7 @@ function initializePlayfield() {
     lastCursor = current;
     return true;
   }
-  mouseToken.ondragstart = e => {
-    if (screenPhase !== 'grab' || !refreshCountdown()) {
-      e.preventDefault();
-      return;
-    }
-    e.dataTransfer.setData('text/plain', mouseToken.id);
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setDragImage(emptyDragImage, 0, 0);
+  function startMouseDrag(e) {
     lastCursor = mousePath.getPointAtLength(0);
     const grip = scenePoint(e);
     gripX = grip.x - lastCursor.x;
@@ -509,32 +508,95 @@ function initializePlayfield() {
     refreshCountdown();
     mouseToken.classList.add('dragging');
     elementById('status').textContent = 'Держись дорожки и отпусти мышку в норке.';
+  }
+  mouseToken.onmousedown = e => {
+    if (e.button !== 0 || screenPhase !== 'grab' || !refreshCountdown()) return;
+    mousePress = e;
+    firstMoveAt = null;
+    nativeDrag = false;
+    dragMoved = false;
+    startMouseDrag(e);
+    if (manualOnly) e.preventDefault();
+  };
+  mouseToken.ondragstart = e => {
+    if (screenPhase !== 'dragging' || !mousePress || manualOnly || dragMoved || !refreshCountdown()) {
+      e.preventDefault();
+      return;
+    }
+    try {
+      e.dataTransfer.setData('text/plain', mouseToken.id);
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setDragImage(emptyDragImage, 0, 0);
+      nativeDrag = true;
+    } catch (error) {
+      e.preventDefault();
+      manualOnly = true;
+      mouseToken.draggable = false;
+    }
   };
   // При переходе между SVG-элементами dragenter может прийти вместо dragover.
   function followMouse(e) {
-    if (screenPhase !== 'dragging') return;
+    if (screenPhase !== 'dragging' || !nativeDrag) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
     if (Date.now() >= currentRun.deadline) return completeRun('Время вышло');
-    validateDragPath(e);
+    if (validateDragPath(e)) dragMoved = true;
   }
   document.ondragenter = followMouse;
   document.ondragover = followMouse;
-  document.ondrop = e => {
-    if (screenPhase !== 'dragging') return;
-    e.preventDefault();
-    if (e.dataTransfer.getData('text/plain') !== mouseToken.id || !validateDragPath(e)) return;
+  function finishMouseDrag(e) {
+    if (screenPhase !== 'dragging' || !refreshCountdown()) return;
+    if (!validateDragPath(e)) return;
     if (!elementById('hole').isPointInFill(lastCursor)) return;
     positionMouse(mousePath.getTotalLength());
     evaluateAttempt(Math.round((performance.now() - attemptStart) / 10), targetTicks);
+  }
+  document.ondrop = e => {
+    if (screenPhase !== 'dragging' || !nativeDrag) return;
+    e.preventDefault();
+    if (e.dataTransfer.getData('text/plain') === mouseToken.id) finishMouseDrag(e);
   };
-  mouseToken.ondragend = () => {
+  function releaseMouse() {
+    mousePress = null;
+    nativeDrag = false;
+    dragMoved = false;
     if (screenPhase !== 'dragging' || runEnded) return;
     mouseToken.classList.remove('dragging');
     positionMouse(0);
     screenPhase = 'grab';
+    mouseToken.draggable = !manualOnly;
+    refreshCountdown();
     elementById('status').textContent = 'До норки ещё далеко. Возьми мышку ещё раз.';
+  }
+  mouseToken.ondragend = () => {
+    // В некоторых браузерах нативный захват завершается без dragover.
+    // Следующую попытку тогда проводим обычными событиями мыши.
+    if (nativeDrag && !dragMoved && screenPhase === 'dragging') manualOnly = true;
+    releaseMouse();
   };
+  // Если браузер не начал нативное перетаскивание, обычные события
+  // мыши продолжают приходить. Используем ту же проверку пути.
+  document.addEventListener('mousemove', e => {
+    if (!mousePress || screenPhase !== 'dragging') return;
+    if (!(e.buttons & 1)) return releaseMouse();
+    // Пока преодолевается порог начала dragstart, источник остаётся на месте.
+    if (!manualOnly && !dragMoved && !nativeDrag) {
+      if (firstMoveAt === null) firstMoveAt = performance.now();
+      if (performance.now() - firstMoveAt < 50) return;
+    }
+    // mousemove во время удержания означает, что нативное перетаскивание
+    // не работает или было отменено.
+    nativeDrag = false;
+    if (validateDragPath(e)) dragMoved = true;
+  });
+  document.addEventListener('mouseup', e => {
+    if (e.button !== 0 || !mousePress) return;
+    if (screenPhase === 'dragging') finishMouseDrag(e);
+    releaseMouse();
+  });
+  window.addEventListener('blur', () => {
+    if (!nativeDrag && screenPhase === 'dragging') releaseMouse();
+  });
   signalLamp.onclick = () => {
     if (!refreshCountdown()) return;
     if (screenPhase === 'waitRepeat') {

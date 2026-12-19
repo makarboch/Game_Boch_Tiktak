@@ -276,7 +276,7 @@ svg {
     display: block
 }
 
-#mouse svg, #mouse.dragging {
+#mouse svg {
     pointer-events: none
 }
 
@@ -738,10 +738,11 @@ footer {
     outline-offset: 6px
 }
 #stopTarget.hover-stop { justify-self: end; margin-right: 12% }
-#mouse { cursor: default; user-select: none }
+#mouse { cursor: default; user-select: none; z-index: 1; background: transparent }
 #scene { pointer-events: none }
 #mouse[draggable="true"] { cursor: grab; -webkit-user-drag: element }
-#mouse.dragging { filter: drop-shadow(0 4px 3px #19382d55) }
+#mouse.grab-ready { cursor: grab }
+#mouse.dragging { cursor: grabbing }
 #rays { position: absolute; width: 0; height: 0; pointer-events: none }
 #rays span { position: absolute; inset: 0 }
 #rays span::before {
