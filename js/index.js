@@ -1,5 +1,5 @@
 const currentRun = JSON.parse(sessionStorage.getItem(activeRunKey));
-if (!currentRun) location.replace('index.html');
+if (!currentRun) location.replace('../index.html');
 else initializePlayfield();
 
 function initializePlayfield() {

@@ -786,12 +786,13 @@ footer {
     .game-page h1 { font-size: 32px }
 }
 
+/* scss/timing.scss */
 #timingProfile { margin: 18px 0 0; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; overflow-wrap: anywhere }
 #timingProfile h2 { font-size: 21px }
 #timingProfile p { margin: 4px 0 }
 .rating-page #timingProfile { margin-bottom: 20px; max-width: 500px }
 .rating-page .intro { min-width: 0 }
-.ranking a { color: var(--accent); text-decoration: underline }
+.ranking a { color: #226746; text-decoration: underline }
 .timing-chart {
     display: flex;
     position: relative;

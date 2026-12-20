@@ -21,7 +21,8 @@ function drawTiming(game, home) {
     return item;
   }
   add('h2', 'Почерк времени');
-  if (home) add('p', 'Последняя игра · ' + game.name + (game.developer ? ' · Демо' : ''));
+  if (game.example) add('p', 'Пример графика · Наведи курсор или выбери столбец.');
+  else if (home) add('p', 'Последняя игра · ' + game.name + (game.developer ? ' · Демо' : ''));
   const timed = game.attempts.filter(a => a.actual !== null);
   const errors = timed.map(a => Math.abs(a.actual - a.goal));
   if (timed.length) {
@@ -70,7 +71,20 @@ function drawTiming(game, home) {
       info.textContent = description;
     }
     button.onmouseenter = button.onfocus = button.onclick = showAttempt;
+    if (game.example && i === 0) showAttempt();
   });
 }
-const onHomePage = Boolean(elementById('login'));
-drawTiming(onHomePage ? lastPlayedGame() : finishedRun, onHomePage);
+// Пример доступен до первой партии и не записывается в рейтинг.
+const exampleGame = {
+  example: true,
+  attempts: [
+    { level: 0, round: 0, goal: 300, actual: 345, hit: true },
+    { level: 0, round: 1, goal: 500, actual: 410, hit: false },
+    { level: 0, round: 2, goal: 400, actual: 370, hit: true }
+  ]
+};
+if (elementById('login')) {
+  drawTiming(lastPlayedGame() || exampleGame, true);
+} else {
+  drawTiming(finishedRun, false);
+}
